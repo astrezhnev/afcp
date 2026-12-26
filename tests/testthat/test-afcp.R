@@ -58,3 +58,27 @@ test_that("missing id columns give a clear error", {
   expect_error(afcp(cj, "unit", "task", "prof", "attribute"), "'profile.id', prof")
   expect_error(spec_curve(cj, "unit", "tsk", "attribute", "A", "B"), "'task.id', tsk")
 })
+
+test_that("binary attributes return estimates, with no direct vs. indirect tests", {
+  dat <- sim_conjoint(N = 300, K = 5, lvls = c("A", "B"), afcps = c(AB = .6))
+  cj <- fit_cjoint(dat)
+  out <- afcp(cj, "unit", "task", "profile", "attribute")
+  expect_equal(out$afcp$level, "A")
+  expect_equal(out$baseline, "B")
+  expect_equal(out$afcp$afcp, pairwise_afcp(dat, "A", "B"))
+  expect_true(out$afcp$se > 0)
+  expect_null(out$wald)
+  expect_null(out$direct_indirect)
+
+  # Nothing to over-identify the AFCP, so GMM is the same estimate
+  g <- afcp_gmm(cj, "unit", "task", "profile", "attribute")
+  expect_equal(g$afcp, out$afcp)
+  expect_equal(g$jtest$L_other, 0)
+  expect_true(is.na(g$jtest$j_p))
+
+  # Only one specification: no other levels to hold out
+  sc <- spec_curve(cj, "unit", "task", "attribute", "A", "B")
+  expect_equal(nrow(sc), 1)
+  expect_equal(sc$estimate, unname(coef(lm(choice ~ relevel(attribute, "B"), data = dat))[2]))
+  expect_s3_class(ggplot2::ggplot_build(plot(sc)), "ggplot_built")
+})

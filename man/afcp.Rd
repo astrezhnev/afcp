@@ -39,6 +39,8 @@ A list containing three dataframes
 \item \code{wald} - A dataframe containing the results for the aggregate Wald test of the equivalence of direct and indirect preferences across all other levels
 \item \code{direct_indirect} - A dataframe containing the direct (AFCP) and indirect (difference in AFCPs) preference estimates across all other levels
 }
+
+If \code{attribute} has only two levels there are no indirect comparisons, so \code{wald} and \code{direct_indirect} are \code{NULL}.
 }
 \description{
 This estimates the Average Feature Choice Probability (AFCP) for a given attribute and level combination

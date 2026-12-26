@@ -28,6 +28,8 @@
 #' - `afcp` - A dataframe containing estimated AFCPs relative to the selected baseline level.
 #' - `wald` - A dataframe containing the results for the aggregate Wald test of the equivalence of direct and indirect preferences across all other levels
 #' - `direct_indirect` - A dataframe containing the direct (AFCP) and indirect (difference in AFCPs) preference estimates across all other levels
+#'
+#' If `attribute` has only two levels there are no indirect comparisons, so `wald` and `direct_indirect` are `NULL`.
 #' @export
 #'
 afcp <- function(cjointobj, respondent.id, task.id, profile.id, attribute, baseline = NULL, ci = .95, vcov_type = "HC2"){
@@ -56,8 +58,9 @@ afcp <- function(cjointobj, respondent.id, task.id, profile.id, attribute, basel
     # Check that a-b and every a-c and b-c comparison has tasks; otherwise the coefficients below don't line up
     pairs <- level_pairs(wide_data, level, baseline)
 
-    # Get estimates
-    estimates <- lm(choose ~ treatment, data=wide_data) # respid = respondent ID from wide_data
+    # Get estimates - with a binary attribute a-b is the only comparison, so there is only an intercept
+    afcp_formula <- if (pairs$L_other > 0) choose ~ treatment else choose ~ 1
+    estimates <- lm(afcp_formula, data=wide_data) # respid = respondent ID from wide_data
 
     # Variance-covariance matrix
     var_cov <- sandwich::vcovCL(estimates, cluster = as.character(wide_data$respid), type = vcov_type) # as.character: vcovCL's HC2 is wrong when the cluster is a factor with unused levels
@@ -177,7 +180,7 @@ afcp <- function(cjointobj, respondent.id, task.id, profile.id, attribute, basel
     return(list(attribute = attribute, baseline = baseline, afcp = afcp_estimates, wald = wald_batch, direct_indirect = bind_rows(wald_three_level)))
   }else{
     afcp_estimates <- bind_rows(afcp_results)
-    return(list(afcp = afcp_estimates, wald = NULL, direct_indirect = NULL))
+    return(list(attribute = attribute, baseline = baseline, afcp = afcp_estimates, wald = NULL, direct_indirect = NULL))
 
   }
 

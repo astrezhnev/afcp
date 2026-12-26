@@ -60,9 +60,9 @@ afcp_setup <- function(cjointobj, respondent.id, task.id, profile.id = NULL, att
   # Get the list of levels
   attr_levels <- cjointobj$attributes[[attribute]]
 
-  # If fewer then three levels, send error
-  if(length(attr_levels) <= 2){
-    stop(paste("Error: Not more than 2 levels in `attribute`", sep=""))
+  # If fewer than two levels, send error
+  if(length(attr_levels) < 2){
+    stop("Error: Fewer than 2 levels in `attribute`")
   }
 
   # Get the baseline
